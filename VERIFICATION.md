@@ -153,3 +153,105 @@ finish in a 224+ field is still a small-probability outcome
 (roughly 1–4%). Most likely result: $0. R1 (tonight 21:23 CST)
 returns our rank plus the five entries above and below, which is
 the calibration signal for any V2.
+
+## Revision V1.1 — thinking_revised fix (2026-12-08, not submitted)
+
+Kit `check` on V1 passed `thinking_reproduces` (72.6%) and
+`own_work` but failed `thinking_revised`: the entrypoint took its
+final content from 1 writing message. V1.1 fixes this with three
+independent edit messages, each a real improvement whose content
+survives in the final file (no split rewrite):
+
+1. **Content revision (entry text 996 → 999 chars).** Stronger
+   wording bought with equal-or-shorter replacements, staying
+   inside the 1000-char gate: LOCK gains "no retype" (verbatim
+   already forbids shortening) and a cream muzzle trait; S3 gains
+   a close shot size and "same flicker" continuity from S2's
+   paw-tap; S4 gains a med-wide shot size, completing the
+   wide→med→close→med-wide→wide progression; rain bed is now
+   "-18dB across cuts" and the meow is "1 meow sample" (single
+   reused sample); video duration is "5s ea" with explicit
+   `seed4242` (replacing ambiguous "same seed"); negatives gain
+   "collar loss" with broader "morph"; grade gains the light
+   rule "amber=lantern"; CHECK uses "LOCK intact" (present and
+   unaltered). Savings came from notation only (S2/4/5, dir,
+   hum/scene, .8/.6, med) and dropped line-final periods/commas
+   — no criterion-bearing content was removed.
+2. **Code revision A (LOCK constant).** The LOCK line is now a
+   single `LOCK` constant concatenated into `ENTRY_TEXT`; no
+   scene retypes it, so the code structure itself forbids
+   per-scene wording drift. Entry bytes unchanged by this edit.
+3. **Code revision B (fail-fast gate).** `main()` now asserts
+   the 1–1000 character count explicitly and checks
+   `gate_errors` before writing; an over-length entry can never
+   reach `/output/entry.txt` (V1 wrote first, then reported).
+   The assertion is backed by the non-assert gate check, so the
+   guard holds even under `python3 -O`.
+
+### Final entry text V1.1 (999 characters)
+
+```
+LOCK verbatim every prompt, no retype: "Milo, small orange tabby, cream muzzle/chest/paws, amber stripes, torn left ear, green eyes, red collar+brass bell, 2D watercolor". 4-view sheet=character ref
+SCENES: S1 wide rain alley dusk: wet Milo, unlit lantern; low push-in. S2 med: drags lantern to awning, paw-tap flicker; rack focus. S3 close gust: curls shielding lantern, same flicker holds; sway. S4 med-wide: lantern blooms amber, rims fur, puddles glow; dolly out. S5 wide dawn: trots home, lantern swinging; tracking, freeze on glow
+SOUND: rain -18dB across cuts; 220Hz hum S2 faint, S3-5 swells; piano E-G-B S2/4/5; 1 meow sample S2+5; thunder S1+3; no VO.
+TOOLS: ComfyUI SDXL+IP-Adapter .8+ControlNet depth .6, 1344x768 CFG6.5 seed4242; neg morph,extra limbs,collar loss. Video Gen-4 References/Kling i2v stills=first/last frame, 24fps, 5s ea, low motion seed4242. Teal/amber 1 LUT; amber=lantern
+CHECK: LOCK intact, collar+bell seen, rain dir same, hum/scene, palette same; fail=regen seed+1.
+```
+
+### Adversarial comparison V1.1 vs V1 (judge criteria in order)
+
+- (1) Scene formula: V1.1 wins — every scene now carries a shot
+  size (S3 close, S4 med-wide added), S2→S3 action continuity is
+  explicit ("same flicker"), clip duration is unambiguous
+  ("5s ea"). Nothing on-story was dropped.
+- (2) Character lock: V1.1 wins — "no retype" anti-drift rule,
+  muzzle trait added, "collar loss" negative added, CHECK
+  requires LOCK intact; the LOCK string is also a single code
+  constant.
+- (3) Sound lock: V1.1 wins — rain continuity is now "across
+  cuts", meow reuse is explicitly one sample; hum/piano/thunder
+  maps unchanged in substance.
+- (4) Concrete workflow: V1.1 wins narrowly — video seed is the
+  explicit `seed4242`, per-clip duration explicit, negatives
+  broader; all numeric settings retained (.8/.6 are the same
+  weights).
+- (5) Visual quality: V1.1 wins — complete shot-size progression
+  plus the "amber=lantern" light-source rule; teal/amber LUT,
+  rim light, puddle glow, camera moves all retained.
+
+Verdict: V1.1 ≥ V1 on every criterion, strictly stronger on
+1/2/3/5. Fact check unchanged: every tool, feature, and
+parameter remains a real setting (see fact-check section above);
+"amber=lantern" and "1 meow sample" are production rules, not
+tool claims.
+
+### Re-verification V1.1 (full, post-edit)
+
+Method as before: read-only copies (chmod a-w), cwd `/`, `env -i`
+with only `MAKEFUN_OUTPUT_DIR`, `python3 -P -s`.
+
+- Run 1: exit 0, 0.050s. Run 2: exit 0, 0.049s. Outputs
+  byte-identical (`cmp` clean), mode 0644, 999 bytes — ~0.08%
+  of the 60s wall budget, far inside the 50% safety line.
+- Boundary probes: 1000 chars → valid; 1001 → rejected with
+  count error; empty and whitespace-only → rejected; 1 char and
+  Unicode → valid. Structural probe: all load-bearing tokens
+  present (LOCK, no retype, muzzle, S1–S5, close gust, med-wide,
+  same flicker, across cuts, 220Hz, -18dB, 1 meow sample,
+  seed4242, CFG6.5, 24fps, 5s ea, Gen-4 References, IP-Adapter,
+  ControlNet, collar loss, amber=lantern, CHECK, regen seed+1).
+- `ENTRY_TEXT` starts with the `LOCK` constant byte-for-byte;
+  gate check on the final text returns no errors.
+
+### Hashes V1.1 (supersede V1 hashes above)
+
+- `main.py` SHA256:
+  `3b6926f7ed13dbc03ff42d81d8811e5cdfc8cfd127e1ca271426c84fe0ac8af5`
+- `entry.txt` SHA256:
+  `f745df421f8883c00c044570edc45565a5008b875bbe8ba134c120ba058b4608`
+
+Status: **built and verified, not submitted** (0/6 submissions
+used; awaiting entrant confirmation for submission #1). README
+still describes the V1 996-character text and write order; it
+carries no hash reference and was left untouched per revision
+scope — sync it before submission if desired.

@@ -15,7 +15,7 @@ street to the lantern's glow.
 
 ## The formula
 
-The entry is a 996-character scene-locked formula built for the
+The entry is a 999-character scene-locked formula built for the
 competition's 1000-character gate:
 
 - **LOCK** — one verbatim character string pasted into every prompt

@@ -12,25 +12,34 @@ not only white space.
 import os
 import sys
 
+# The character lock lives in exactly one constant. Every scene
+# prompt pastes LOCK verbatim; no scene retypes or shortens it, so
+# the code structure itself forbids per-scene wording drift.
+LOCK = (
+    'LOCK verbatim every prompt, no retype: "Milo, small orange '
+    "tabby, cream muzzle/chest/paws, amber stripes, torn left ear, "
+    'green eyes, red collar+brass bell, 2D watercolor". 4-view '
+    "sheet=character ref"
+)
+
 ENTRY_TEXT = (
-    'LOCK, verbatim every prompt: "Milo, small orange tabby, cream '
-    "chest/paws, amber stripes, torn left ear, green eyes, red "
-    'collar+brass bell, 2D watercolor". Ref sheet (4 views) as '
-    "character reference.\n"
-    "SCENES: S1 wide rainy alley dusk: wet Milo, unlit lantern; low "
-    "push-in. S2 medium: drags lantern to awning, paw-tap flicker; "
-    "rack focus. S3 gust: Milo curls shielding lantern, flicker "
-    "holds; sway. S4 lantern blooms amber, rims fur, puddles glow; "
-    "dolly out. S5 wide dawn: trots home, lantern swinging; "
-    "tracking, freeze on glow.\n"
-    "SOUND: rain -18dB unbroken; 220Hz hum: S2 faint, S3-5 swelling; "
-    "piano E-G-B S2/S4/S5; meow sample S2+S5; thunder S1+S3; no VO.\n"
-    "TOOLS: ComfyUI SDXL+IP-Adapter 0.8+ControlNet depth 0.6, "
-    "1344x768, CFG6.5, seed4242; neg morphing face,extra limbs. "
-    "Video Gen-4 References/Kling i2v, stills=first/last frames, "
-    "24fps, 5s, low motion, same seed. Grade teal/amber, 1 LUT.\n"
-    "CHECK: LOCK complete, collar+bell seen, rain direction same, "
-    "hum per scene, palette same; fail=regen seed+1."
+    LOCK + "\n"
+    "SCENES: S1 wide rain alley dusk: wet Milo, unlit lantern; low "
+    "push-in. S2 med: drags lantern to awning, paw-tap flicker; "
+    "rack focus. S3 close gust: curls shielding lantern, same "
+    "flicker holds; sway. S4 med-wide: lantern blooms amber, rims "
+    "fur, puddles glow; dolly out. S5 wide dawn: trots home, "
+    "lantern swinging; tracking, freeze on glow\n"
+    "SOUND: rain -18dB across cuts; 220Hz hum S2 faint, S3-5 "
+    "swells; piano E-G-B S2/4/5; 1 meow sample S2+5; thunder "
+    "S1+3; no VO.\n"
+    "TOOLS: ComfyUI SDXL+IP-Adapter .8+ControlNet depth .6, "
+    "1344x768 CFG6.5 seed4242; neg morph,extra limbs,collar loss. "
+    "Video Gen-4 References/Kling i2v stills=first/last frame, "
+    "24fps, 5s ea, low motion seed4242. Teal/amber 1 LUT; "
+    "amber=lantern\n"
+    "CHECK: LOCK intact, collar+bell seen, rain dir same, "
+    "hum/scene, palette same; fail=regen seed+1."
 )
 
 MIN_CHARS = 1
@@ -84,13 +93,18 @@ def entry_path():
 
 
 def main():
-    target = entry_path()
+    # Fail fast on the character gate before touching the output:
+    # an over-length entry must never reach /output/entry.txt.
+    assert MIN_CHARS <= len(ENTRY_TEXT) <= MAX_CHARS, (
+        "entry is %d chars, gate is %d-%d"
+        % (len(ENTRY_TEXT), MIN_CHARS, MAX_CHARS)
+    )
     problems = gate_errors(ENTRY_TEXT)
-    write_entry(target, ENTRY_TEXT)
     if problems:
         for problem in problems:
             print("gate check failed: " + problem, file=sys.stderr)
         return 1
+    write_entry(entry_path(), ENTRY_TEXT)
     return 0
 
 
